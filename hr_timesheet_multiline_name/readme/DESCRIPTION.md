@@ -1,0 +1,1 @@
+Enable multiline text for analytic line name.

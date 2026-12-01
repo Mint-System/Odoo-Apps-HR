@@ -22,8 +22,10 @@ class HrTimesheetAttendanceReport(models.Model):
     billable_timesheet = fields.Float("Billable", readonly=True)
     non_billable_timesheet = fields.Float("Non-Billable", readonly=True)
     internal_timesheet = fields.Float("Internal", readonly=True)
+    total_billable = fields.Float("Total Billable", readonly=True)
     billable_timesheet_ratio = fields.Float("Billable %", readonly=True, group_operator='avg')
     non_billable_timesheet_ratio = fields.Float("Non-Billable %", readonly=True, group_operator='avg')
+    total_billable_ratio = fields.Float("Total Billable %", readonly=True, group_operator='avg')
     internal_timesheet_ratio = fields.Float("Internal %", readonly=True, group_operator='avg')
     courtesy = fields.Float("Courtesy", readonly=True)
     courtesy_ratio = fields.Float("Courtesy %", readonly=True, group_operator='avg')
@@ -46,10 +48,12 @@ class HrTimesheetAttendanceReport(models.Model):
                     NULLIF((coalesce(sum(t.attendance), 0) - coalesce(sum(t.timesheet), 0)) * t.emp_cost, 0) AS cost_difference,
                     coalesce(sum(t.billable_timesheet), 0) AS billable_timesheet,
                     coalesce(sum(t.non_billable_timesheet), 0) AS non_billable_timesheet,
+                    coalesce(sum(t.billable_timesheet), 0) + coalesce(sum(t.non_billable_timesheet), 0) AS total_billable,
                     coalesce(sum(t.internal_timesheet), 0) AS internal_timesheet,
                     coalesce(sum(t.courtesy), 0) AS courtesy,
                     CASE WHEN coalesce(sum(t.timesheet), 0) != 0 THEN coalesce(sum(t.billable_timesheet), 0) / coalesce(sum(t.timesheet), 0) ELSE 0 END AS billable_timesheet_ratio,
                     CASE WHEN coalesce(sum(t.timesheet), 0) != 0 THEN coalesce(sum(t.non_billable_timesheet), 0) / coalesce(sum(t.timesheet), 0) ELSE 0 END AS non_billable_timesheet_ratio,
+                    CASE WHEN coalesce(sum(t.timesheet), 0) != 0 THEN (coalesce(sum(t.billable_timesheet), 0) + coalesce(sum(t.non_billable_timesheet), 0)) / coalesce(sum(t.timesheet), 0) ELSE 0 END AS total_billable_ratio,
                     CASE WHEN coalesce(sum(t.timesheet), 0) != 0 THEN coalesce(sum(t.courtesy), 0) / coalesce(sum(t.timesheet), 0) ELSE 0 END AS courtesy_ratio,
                     CASE WHEN coalesce(sum(t.timesheet), 0) != 0 THEN coalesce(sum(t.internal_timesheet), 0) / coalesce(sum(t.timesheet), 0) ELSE 0 END AS internal_timesheet_ratio
                 FROM (
@@ -120,6 +124,11 @@ class HrTimesheetAttendanceReport(models.Model):
         if "non_billable_timesheet_ratio:avg" in fields:
             for line in res:
                 line["non_billable_timesheet_ratio"] = (line.get("non_billable_timesheet", 0.0) / line["total_timesheet"]) if line.get("total_timesheet", 0.0) else 0.0
+
+        if "total_billable_ratio:avg" in fields:
+            for line in res:
+                total_billable = line.get("billable_timesheet", 0.0) + line.get("non_billable_timesheet", 0.0)
+                line["total_billable_ratio"] = (total_billable / line["total_timesheet"]) if line.get("total_timesheet", 0.0) else 0.0
 
         if "courtesy_ratio:avg" in fields:
             for line in res:

@@ -1,0 +1,1 @@
+Calculate duration from start and end time fields.

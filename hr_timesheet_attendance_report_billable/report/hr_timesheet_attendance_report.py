@@ -14,18 +14,23 @@ class HrTimesheetAttendanceReport(models.Model):
 
     Timesheet entries are grouped and stored in the following field:
     - With so.line and timesheet_invoice_type != non-billable -> billable_timesheet
-    - With so.line and timesheet_invoice_type == non-billable -> non_billable_timesheet
+    - With so.line, timesheet_invoice_type == non-billable and other product -> non_billable_timesheet
+    - With so.line, timesheet_invoice_type == non-billable and product reference 'KUL' -> courtesy
     - Without so.line -> internal_timesheet
     """
 
     _inherit = "hr.timesheet.attendance.report"
 
-    billable_timesheet = fields.Float("Billable Timesheet Hours", readonly=True)
-    non_billable_timesheet = fields.Float("Non-Billable Timesheet Hours", readonly=True)
-    internal_timesheet = fields.Float("Internal Timesheet Hours", readonly=True)
-    billable_timesheet_ratio = fields.Float("Billable Timesheet Ratio", readonly=True, aggregator='avg')
-    non_billable_timesheet_ratio = fields.Float("Non-Billable Timesheet Ratio", readonly=True, aggregator='avg')
-    internal_timesheet_ratio = fields.Float("Internal Timesheet Ratio", readonly=True, aggregator='avg')
+    billable_timesheet = fields.Float("Billable", readonly=True)
+    non_billable_timesheet = fields.Float("Non-Billable", readonly=True)
+    internal_timesheet = fields.Float("Internal", readonly=True)
+    total_billable = fields.Float("Total Billable", readonly=True)
+    billable_timesheet_ratio = fields.Float("Billable %", readonly=True, aggregator='avg')
+    non_billable_timesheet_ratio = fields.Float("Non-Billable %", readonly=True, aggregator='avg')
+    total_billable_ratio = fields.Float("Total Billable %", readonly=True, aggregator='avg')
+    internal_timesheet_ratio = fields.Float("Internal %", readonly=True, aggregator='avg')
+    courtesy = fields.Float("Courtesy", readonly=True)
+    courtesy_ratio = fields.Float("Courtesy %", readonly=True, aggregator='avg')
 
     def init(self):
         tools.drop_view_if_exists(self.env.cr, self._table)
@@ -45,9 +50,13 @@ class HrTimesheetAttendanceReport(models.Model):
                     NULLIF((coalesce(sum(t.attendance), 0) - coalesce(sum(t.timesheet), 0)) * t.emp_cost, 0) AS cost_difference,
                     coalesce(sum(t.billable_timesheet), 0) AS billable_timesheet,
                     coalesce(sum(t.non_billable_timesheet), 0) AS non_billable_timesheet,
+                    coalesce(sum(t.billable_timesheet), 0) + coalesce(sum(t.non_billable_timesheet), 0) AS total_billable,
                     coalesce(sum(t.internal_timesheet), 0) AS internal_timesheet,
+                    coalesce(sum(t.courtesy), 0) AS courtesy,
                     CASE WHEN coalesce(sum(t.timesheet), 0) != 0 THEN coalesce(sum(t.billable_timesheet), 0) / coalesce(sum(t.timesheet), 0) ELSE 0 END AS billable_timesheet_ratio,
                     CASE WHEN coalesce(sum(t.timesheet), 0) != 0 THEN coalesce(sum(t.non_billable_timesheet), 0) / coalesce(sum(t.timesheet), 0) ELSE 0 END AS non_billable_timesheet_ratio,
+                    CASE WHEN coalesce(sum(t.timesheet), 0) != 0 THEN (coalesce(sum(t.billable_timesheet), 0) + coalesce(sum(t.non_billable_timesheet), 0)) / coalesce(sum(t.timesheet), 0) ELSE 0 END AS total_billable_ratio,
+                    CASE WHEN coalesce(sum(t.timesheet), 0) != 0 THEN coalesce(sum(t.courtesy), 0) / coalesce(sum(t.timesheet), 0) ELSE 0 END AS courtesy_ratio,
                     CASE WHEN coalesce(sum(t.timesheet), 0) != 0 THEN coalesce(sum(t.internal_timesheet), 0) / coalesce(sum(t.timesheet), 0) ELSE 0 END AS internal_timesheet_ratio
                 FROM (
                     SELECT
@@ -67,6 +76,7 @@ class HrTimesheetAttendanceReport(models.Model):
                         hr_employee.company_id as company_id,
                         NULL AS billable_timesheet,
                         NULL AS non_billable_timesheet,
+                        NULL AS courtesy,
                         NULL AS internal_timesheet
                     FROM hr_attendance
                     LEFT JOIN hr_employee ON hr_employee.id = hr_attendance.employee_id
@@ -81,10 +91,13 @@ class HrTimesheetAttendanceReport(models.Model):
                         ts.date AS date,
                         ts.company_id AS company_id,
                         CASE WHEN ts.so_line IS NOT NULL AND ts.timesheet_invoice_type != 'non_billable' THEN ts.unit_amount ELSE 0 END AS billable_timesheet,
-                        CASE WHEN ts.so_line IS NOT NULL AND ts.timesheet_invoice_type = 'non_billable' THEN ts.unit_amount ELSE 0 END AS non_billable_timesheet,
+                        CASE WHEN ts.so_line IS NOT NULL AND ts.timesheet_invoice_type = 'non_billable' AND (pp.default_code IS NULL OR pp.default_code != 'KUL') THEN ts.unit_amount ELSE 0 END AS non_billable_timesheet,
+                        CASE WHEN ts.so_line IS NOT NULL AND ts.timesheet_invoice_type = 'non_billable' AND pp.default_code = 'KUL' THEN ts.unit_amount ELSE 0 END AS courtesy,
                         CASE WHEN ts.so_line IS NULL THEN ts.unit_amount ELSE 0 END AS internal_timesheet
                     FROM account_analytic_line AS ts
                     LEFT JOIN hr_employee ON hr_employee.id = ts.employee_id
+                    LEFT JOIN sale_order_line sol ON sol.id = ts.so_line
+                    LEFT JOIN product_product pp ON pp.id = sol.product_id
                     WHERE ts.project_id IS NOT NULL
                       AND ts.date <= CURRENT_DATE
                 ) AS t
@@ -98,14 +111,20 @@ class HrTimesheetAttendanceReport(models.Model):
     def _read_group_select(self, aggregate_spec, query):
         """Compute the ratios from the sums instead of averaging the daily ratios."""
         ratios = {
-            "billable_timesheet_ratio:avg": "billable_timesheet",
-            "non_billable_timesheet_ratio:avg": "non_billable_timesheet",
-            "internal_timesheet_ratio:avg": "internal_timesheet",
+            "billable_timesheet_ratio:avg": ["billable_timesheet"],
+            "non_billable_timesheet_ratio:avg": ["non_billable_timesheet"],
+            "total_billable_ratio:avg": ["billable_timesheet", "non_billable_timesheet"],
+            "courtesy_ratio:avg": ["courtesy"],
+            "internal_timesheet_ratio:avg": ["internal_timesheet"],
         }
         if aggregate_spec not in ratios:
             return super()._read_group_select(aggregate_spec, query)
+        numerator = SQL(" + ").join(
+            SQL("COALESCE(SUM(%s), 0)", self._field_to_sql(self._table, fname, query))
+            for fname in ratios[aggregate_spec]
+        )
         return SQL(
-            "COALESCE(SUM(%s) / NULLIF(SUM(%s), 0), 0)",
-            self._field_to_sql(self._table, ratios[aggregate_spec], query),
+            "COALESCE((%s) / NULLIF(SUM(%s), 0), 0)",
+            numerator,
             self._field_to_sql(self._table, "total_timesheet", query),
         )

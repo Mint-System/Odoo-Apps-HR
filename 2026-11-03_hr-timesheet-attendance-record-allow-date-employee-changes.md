@@ -1,5 +1,5 @@
 ---
-commit_ref: 64b2befb92e9c287beb42d9127e71496006d300a
+commit_ref: 6db06adc718839237278ef600ac5b4f39c53c22d
 title: "hr-timesheet-attendance-record-allow-date-employee-changes"
 author: "laurens kooijman <laurenskooijman@gmail.com>"
 action: implement

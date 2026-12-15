@@ -9,9 +9,7 @@ _logger = logging.getLogger(__name__)
 class ProjectProject(models.Model):
     _inherit = "project.project"
 
-    limit_timehseet_amount = fields.Boolean(
-        help="Limit timesheet amount to planned hours."
-    )
+    limit_timehseet_amount = fields.Boolean(help="Limit timesheet amount to planned hours.")
 
 
 class ProjectTask(models.Model):
@@ -24,9 +22,7 @@ class ProjectTask(models.Model):
         # small tolerance becaus of rounding issues
         TOLERANCE = 0.01
 
-        for task in self.filtered(
-            lambda t: t.allocated_hours != 0.0 and t.project_id.limit_timehseet_amount
-        ):
+        for task in self.filtered(lambda t: t.allocated_hours != 0.0 and t.project_id.limit_timehseet_amount):
             effective_hours = task.effective_hours
             allocated_hours = task.allocated_hours
 
@@ -35,12 +31,7 @@ class ProjectTask(models.Model):
                 effective_hours = task._origin.effective_hours
 
             # If new amount is greater than existing hours, add the amount
-            if (
-                line
-                and (unit_amount >= line._origin.unit_amount)
-                or not line
-                and unit_amount > 0.0
-            ):
+            if line and (unit_amount >= line._origin.unit_amount) or not line and unit_amount > 0.0:
                 effective_hours += unit_amount
 
             # If task is not a sub task, add the subtask effective hours
@@ -51,9 +42,7 @@ class ProjectTask(models.Model):
 
             if effective_hours > (allocated_hours + TOLERANCE):
                 raise UserError(
-                    _(
-                        "The timesheeted amount exceeds the allocated hours (%(allocated_hours)s) of the task."
-                    )
+                    _("The timesheeted amount exceeds the allocated hours (%(allocated_hours)s) of the task.")
                     % {
                         "allocated_hours": allocated_hours
                         - task.subtask_allocated_hours

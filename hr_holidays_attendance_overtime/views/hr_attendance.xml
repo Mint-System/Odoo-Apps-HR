@@ -11,7 +11,7 @@
             >
                 <field name="overtime_leave_type_id" optional="show" />
             </xpath>
-            <xpath expr="//field[@name='validated_overtime_hours']" position="after">
+            <xpath expr="//field[@name='validated_overtime_hours']/parent::div" position="after">
                 <field
                     name="weekly_overtime_hours"
                     widget="float_time"

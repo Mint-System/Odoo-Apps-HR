@@ -21,7 +21,7 @@ class AccountAnalyticLine(models.Model):
             task_id = self.env["project.task"].browse(vals.get("task_id"))
             if task_id:
                 task_id._check_limit_timehseet_amount(vals.get("unit_amount") or 0.0)
-        return super(AccountAnalyticLine, self).create(vals_list)
+        return super().create(vals_list)
 
     def write(self, vals):
         """Check increased timesheeted amounts, e.g. from timer stop or grid edits."""
@@ -29,8 +29,6 @@ class AccountAnalyticLine(models.Model):
             return super().write(vals)
         old_values = {line.id: (line.task_id, line.unit_amount) for line in self}
         res = super().write(vals)
-        lines = self.filtered(
-            lambda l: l.task_id != old_values[l.id][0] or l.unit_amount > old_values[l.id][1]
-        )
+        lines = self.filtered(lambda l: l.task_id != old_values[l.id][0] or l.unit_amount > old_values[l.id][1])
         lines.task_id._check_limit_timehseet_amount()
         return res

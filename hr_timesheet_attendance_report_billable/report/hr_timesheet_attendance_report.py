@@ -25,12 +25,12 @@ class HrTimesheetAttendanceReport(models.Model):
     non_billable_timesheet = fields.Float("Non-Billable", readonly=True)
     internal_timesheet = fields.Float("Internal", readonly=True)
     total_billable = fields.Float("Total Billable", readonly=True)
-    billable_timesheet_ratio = fields.Float("Billable %", readonly=True, aggregator='avg')
-    non_billable_timesheet_ratio = fields.Float("Non-Billable %", readonly=True, aggregator='avg')
-    total_billable_ratio = fields.Float("Total Billable %", readonly=True, aggregator='avg')
-    internal_timesheet_ratio = fields.Float("Internal %", readonly=True, aggregator='avg')
+    billable_timesheet_ratio = fields.Float("Billable %", readonly=True, aggregator="avg")
+    non_billable_timesheet_ratio = fields.Float("Non-Billable %", readonly=True, aggregator="avg")
+    total_billable_ratio = fields.Float("Total Billable %", readonly=True, aggregator="avg")
+    internal_timesheet_ratio = fields.Float("Internal %", readonly=True, aggregator="avg")
     courtesy = fields.Float("Courtesy", readonly=True)
-    courtesy_ratio = fields.Float("Courtesy %", readonly=True, aggregator='avg')
+    courtesy_ratio = fields.Float("Courtesy %", readonly=True, aggregator="avg")
 
     def init(self):
         tools.drop_view_if_exists(self.env.cr, self._table)

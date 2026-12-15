@@ -5,7 +5,7 @@
         Compare billable and non-billable hours with attendance.
     """,
     "author": "Mint System GmbH",
-    "website": "https://github.com/OCA/sale-workflow",
+    "website": "https://www.mint-system.ch/",
     "category": "Repository",
     "development_status": "Production/Stable",
     "version": "19.0.1.0.0",

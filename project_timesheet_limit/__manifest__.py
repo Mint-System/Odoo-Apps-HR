@@ -4,7 +4,7 @@
         Option to limit timesheet amount on task to planned hours.
     """,
     "author": "Mint System GmbH",
-    "website": "https://github.com/OCA/sale-workflow",
+    "website": "https://www.mint-system.ch/",
     "category": "Administration",
     "version": "19.0.1.0.1",
     "license": "AGPL-3",

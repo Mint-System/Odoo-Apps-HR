@@ -90,7 +90,6 @@ class HrAttendance(models.Model):
         self.env.add_to_compute(self._fields["weekly_overtime_hours"], attendances)
         return res
 
-
     def _get_week_key(self, record):
         """Return the key of the employee and the week of an attendance or line.
 

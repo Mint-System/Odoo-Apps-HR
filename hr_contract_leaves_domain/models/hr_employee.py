@@ -1,7 +1,6 @@
 # License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl).
 
 import logging
-
 from datetime import date, datetime, time
 
 from pytz import timezone
@@ -26,7 +25,6 @@ class Employee(models.Model):
         }
         return super()._get_schedules_by_employee_by_work_type(start, stop, version_periods_by_employee)
 
-
     def _get_expected_attendances(self, date_from, date_to):
         """Copy of core method, but also subtract leaves with time_type 'attendance'."""
         self.ensure_one()
@@ -40,7 +38,11 @@ class Employee(models.Model):
                 tz=employee_tz,
                 resources=self.resource_id,
                 compute_leaves=True,
-                domain=[('company_id', 'in', [False, self.company_id.id]), ('time_type', 'in', ['leave', 'attendance'])])[self.resource_id.id]
+                domain=[
+                    ("company_id", "in", [False, self.company_id.id]),
+                    ("time_type", "in", ["leave", "attendance"]),
+                ],
+            )[self.resource_id.id]
             return calendar_intervals
         duration_data = Intervals()
         version_prev = datetime.combine(valid_versions[0].date_start, time.min, employee_tz)
@@ -51,11 +53,15 @@ class Employee(models.Model):
             calendar = version.resource_calendar_id or version.company_id.resource_calendar_id
             start_date = version_start if version_prev < version_start else contract_start
             version_intervals = calendar._work_intervals_batch(
-                                    max(date_from, start_date),
-                                    min(date_to, version_end),
-                                    tz=employee_tz,
-                                    resources=self.resource_id,
-                                    compute_leaves=True,
-                                    domain=[('company_id', 'in', [False, self.company_id.id]), ('time_type', 'in', ['leave', 'attendance'])])[self.resource_id.id]
+                max(date_from, start_date),
+                min(date_to, version_end),
+                tz=employee_tz,
+                resources=self.resource_id,
+                compute_leaves=True,
+                domain=[
+                    ("company_id", "in", [False, self.company_id.id]),
+                    ("time_type", "in", ["leave", "attendance"]),
+                ],
+            )[self.resource_id.id]
             duration_data = duration_data | version_intervals
         return duration_data

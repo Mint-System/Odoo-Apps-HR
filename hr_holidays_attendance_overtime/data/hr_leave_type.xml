@@ -1,6 +1,10 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <odoo>
-    <!-- Extra hours: reuse the time off type of hr_holidays, only show it on the dashboard -->
+    <!-- Prepare the core time off type before the rules check it. It can not be
+         changed by a record, because the core record is non updatable. -->
+    <function name="_prepare_extra_hours_type" model="hr.leave.type" />
+
+    <!-- Extra hours: show the time off type of hr_holidays on the dashboard -->
     <record id="hr_holidays.holiday_status_extra_hours" model="hr.leave.type">
         <field name="hide_on_dashboard" eval="False" />
     </record>

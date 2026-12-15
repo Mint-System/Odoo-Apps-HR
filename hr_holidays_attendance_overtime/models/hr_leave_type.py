@@ -13,6 +13,20 @@ class HrLeaveType(models.Model):
         string="Linked Overtime Rules",
     )
 
+    @api.model
+    def _prepare_extra_hours_type(self):
+        """Prepare the core extra hours type to be used by the overtime rules.
+
+        The rules credit the extra hours to a time off type that deducts the
+        extra hours. The core type "Extra Hours" is created without that flag
+        and is marked as non updatable, so it can not be changed by a record.
+        It is prepared when the data is loaded, before the rules check it.
+        """
+        leave_type = self.env.ref("hr_holidays.holiday_status_extra_hours", raise_if_not_found=False)
+        if not leave_type:
+            return
+        leave_type.write({"overtime_deductible": True, "requires_allocation": False})
+
     def _is_linked_overtime_type(self):
         """Return True if the type has its own balance from an overtime rule."""
         self.ensure_one()

@@ -23,6 +23,12 @@
     "demo": [
         "demo/hr_attendance_demo.xml",
     ],
+    "assets": {
+        "web.assets_backend": [
+            "hr_holidays_attendance_overtime/static/src/js/time_off_card_hours/time_off_card_hours.esm.js",
+            "hr_holidays_attendance_overtime/static/src/xml/time_off_card_hours.xml",
+        ],
+    },
     "post_init_hook": "post_init_hook",
     "installable": True,
     "application": False,

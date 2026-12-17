@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<templates xml:space="preserve">
+    <t
+        t-name="hr_holidays_attendance_overtime.TimeOffCard"
+        t-inherit="hr_holidays.TimeOffCard"
+        t-inherit-mode="extension"
+    >
+        <!-- display the hour tiles as "HH:MM" instead of a decimal number -->
+        <xpath expr="//t[@t-set='parsed_duration']" position="after">
+            <t
+                t-set="parsed_duration"
+                t-value="data and data.request_unit === 'hour' ? formatHours(duration) : parsed_duration"
+            />
+        </xpath>
+    </t>
+
+    <t
+        t-name="hr_holidays_attendance_overtime.TimeOffCardMobile"
+        t-inherit="hr_holidays.TimeOffCardMobile"
+        t-inherit-mode="extension"
+    >
+        <!-- the mobile card prints the raw duration, so reformat it in place -->
+        <xpath expr="//t[@t-set='duration']" position="after">
+            <t
+                t-set="duration"
+                t-value="data and data.request_unit === 'hour' ? formatHours(duration) : duration"
+            />
+        </xpath>
+    </t>
+</templates>

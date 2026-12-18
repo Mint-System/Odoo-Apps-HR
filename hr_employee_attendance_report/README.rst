@@ -55,7 +55,7 @@ Authors
 Contributors
 ------------
 
-- Ulrich Kilian uk@sdcience-and-more.de
+- Ulrich Kilian uk@science-and-more.de
 
 Maintainers
 -----------

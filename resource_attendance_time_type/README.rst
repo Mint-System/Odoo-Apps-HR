@@ -20,9 +20,9 @@ Resource Attendance Time Type
 .. |badge2| image:: https://img.shields.io/badge/license-AGPL--3-blue.png
     :target: http://www.gnu.org/licenses/agpl-3.0-standalone.html
     :alt: License: AGPL-3
-.. |badge3| image:: https://img.shields.io/badge/github-Mint--System%2Ftemplate-lightgray.png?logo=github
-    :target: https://github.com/Mint-System/template/tree/19.0/resource_attendance_time_type
-    :alt: Mint-System/template
+.. |badge3| image:: https://img.shields.io/badge/github-Mint--System%2Fodoo--apps--hr-lightgray.png?logo=github
+    :target: https://github.com/Mint-System/odoo-apps-hr/tree/19.0/resource_attendance_time_type
+    :alt: Mint-System/odoo-apps-hr
 
 |badge1| |badge2| |badge3|
 
@@ -42,10 +42,10 @@ Usage
 Bug Tracker
 ===========
 
-Bugs are tracked on `GitHub Issues <https://github.com/Mint-System/template/issues>`_.
+Bugs are tracked on `GitHub Issues <https://github.com/Mint-System/odoo-apps-hr/issues>`_.
 In case of trouble, please check there if your issue has already been reported.
 If you spotted it first, help us to smash it by providing a detailed and welcomed
-`feedback <https://github.com/Mint-System/template/issues/new?body=module:%20resource_attendance_time_type%0Aversion:%2019.0%0A%0A**Steps%20to%20reproduce**%0A-%20...%0A%0A**Current%20behavior**%0A%0A**Expected%20behavior**>`_.
+`feedback <https://github.com/Mint-System/odoo-apps-hr/issues/new?body=module:%20resource_attendance_time_type%0Aversion:%2019.0%0A%0A**Steps%20to%20reproduce**%0A-%20...%0A%0A**Current%20behavior**%0A%0A**Expected%20behavior**>`_.
 
 Do not contact contributors directly about support or help with technical issues.
 
@@ -65,6 +65,6 @@ Contributors
 Maintainers
 -----------
 
-This module is part of the `Mint-System/template <https://github.com/Mint-System/template/tree/19.0/resource_attendance_time_type>`_ project on GitHub.
+This module is part of the `Mint-System/odoo-apps-hr <https://github.com/Mint-System/odoo-apps-hr/tree/19.0/resource_attendance_time_type>`_ project on GitHub.
 
 You are welcome to contribute.

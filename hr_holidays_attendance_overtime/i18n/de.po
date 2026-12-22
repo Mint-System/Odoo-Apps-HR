@@ -18,6 +18,12 @@ msgstr ""
 #. module: hr_holidays_attendance_overtime
 #. odoo-python
 #: code:addons/hr_holidays_attendance_overtime/models/hr_leave_type.py:0
+msgid "%(name)s (%(time)s remaining out of %(maximum)s hours)"
+msgstr "%(name)s (%(time)s von %(maximum)s Stunden verbleibend)"
+
+#. module: hr_holidays_attendance_overtime
+#. odoo-python
+#: code:addons/hr_holidays_attendance_overtime/models/hr_leave_type.py:0
 msgid "%s hours available"
 msgstr "%s Stunden verfügbar"
 

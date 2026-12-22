@@ -142,6 +142,43 @@ class TestOvertimeLeaveType(TransactionCase):
         self.assertAlmostEqual(balances[self.leave_type_overtime.id]["earned"], 5.0)
         self.assertAlmostEqual(balances[self.leave_type_overtime.id]["balance"], 5.0)
 
+    def test_display_name_balance_in_hours(self):
+        """The balance in the display name is formatted as HH:MM."""
+        self._create_overtime_line(self.rule_overtime, 7.5)
+        leave_types = self.env["hr.leave.type"].with_context(
+            employee_id=self.employee.id, holiday_status_display_name=True
+        )
+        leave_type = leave_types.browse(self.leave_type_overtime.id)
+        self.assertEqual(leave_type.display_name, "Test Overtime (07:30 hours available)")
+
+    def test_search_display_name(self):
+        """Searching the display name with a balance returns the linked types."""
+        self._create_overtime_line(self.rule_overtime, 7.5)
+        leave_types = self.env["hr.leave.type"].with_context(
+            employee_id=self.employee.id, holiday_status_display_name=True
+        )
+        self.assertEqual(leave_types.search([("display_name", "ilike", "Test Overtime (7")]), self.leave_type_overtime)
+        self.assertEqual(
+            leave_types.search([("display_name", "ilike", "Test Overtime (07:30")]), self.leave_type_overtime
+        )
+
+    def test_display_name_allocation_in_hours(self):
+        """The balance of an allocation type in hours is formatted as HH:MM."""
+        leave_type = self.env["hr.leave.type"].create(
+            {
+                "name": "Test Allocation Hours",
+                "company_id": self.company.id,
+                "requires_allocation": True,
+                "request_unit": "hour",
+            }
+        )
+        leave_types = self.env["hr.leave.type"].with_context(
+            employee_id=self.employee.id, holiday_status_display_name=True
+        )
+        display_name = leave_types.browse(leave_type.id).display_name
+        self.assertNotIn(".", display_name)
+        self.assertIn("(00:00 ", display_name)
+
     def test_invalid_leave_type(self):
         """A time off type that requires an allocation cannot be linked."""
         leave_type_with_allocation = self.env["hr.leave.type"].create(
